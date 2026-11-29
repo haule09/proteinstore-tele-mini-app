@@ -476,7 +476,7 @@
       <div class="brand-box">
         <img src="logo.jpg" class="brand-logo" alt="Logo">
         <div>
-          <div class="brand-title"><span id="shopTitle">Tạp Hóa Protein</span> <span style="font-size:10px; color:var(--mute); font-weight:600;">v2.5</span></div>
+          <div class="brand-title"><span id="shopTitle">Tạp Hóa Protein</span> <span style="font-size:10px; color:var(--mute); font-weight:600;">v2.6</span></div>
           <div class="brand-sub" id="staffBadge">NV: —</div>
         </div>
       </div>
@@ -1141,11 +1141,12 @@
       document.getElementById('lalaLink').value = o.linkTracking || '';
       document.getElementById('lalaFee').value = o.phiShipThucTe !== '' ? o.phiShipThucTe : (o.phiShip || '');
 
-      const codNote = o.conThuCOD > 0 ? ('Thu hộ COD: ' + fmtVnd(o.conThuCOD)) : 'ĐÃ TRẢ TRƯỚC — KHÔNG thu tiền';
+      const codNote = o.conThuCOD > 0 ? ('Thu hộ COD: ' + fmtVnd(o.conThuCOD)) : 'Đã thanh toán (COD: 0đ)';
       const rows = [
         { l: 'Địa chỉ giao', v: o.diaChi },
-        { l: 'Tên & SĐT', v: o.tenKhach + ' - ' + o.sdt },
-        { l: 'Ghi chú tài xế & COD', v: 'Đơn ' + o.maDon + ' | ' + codNote + ' | ' + o.tomTatSP }
+        { l: 'Tên người nhận', v: o.tenKhach },
+        { l: 'Số điện thoại', v: o.sdt },
+        { l: 'Ghi chú tài xế (Mã ĐH & COD)', v: o.maDon + ' | ' + codNote }
       ];
 
       const box = document.getElementById('lalaCopyRows');
