@@ -638,9 +638,14 @@
       <input type="hidden" id="lalaMaDon">
       <div id="lalaCopyRows"></div>
 
-      <button class="btn btn-lala btn-block" style="margin:10px 0 14px;" onclick="openLalamoveApp()">
-        Mở App Lalamove ngay
-      </button>
+      <div style="display:flex; gap:8px; margin:10px 0 14px;">
+        <a id="btnOpenLalaNative" class="btn btn-lala" style="flex:1; text-decoration:none;" href="lalamove://" onclick="return openLalamoveApp(event)">
+          Mở App Lalamove ngay
+        </a>
+        <button type="button" class="btn btn-ghost" onclick="openExternalUrl('https://web.lalamove.com/?location=VN&locale=vi')">
+          Bản Web
+        </button>
+      </div>
 
       <div class="field">
         <label for="lalaLink">Dán Link theo dõi (Share Link) từ Lalamove *</label>
@@ -1097,8 +1102,35 @@
       else window.open(url, '_blank', 'noopener,noreferrer');
     }
 
-    function openLalamoveApp() {
-      openExternalUrl('https://web.lalamove.com/?location=VN&locale=vi');
+    function getLalamoveDeepLink() {
+      const ua = navigator.userAgent || '';
+      const isAndroid = /Android/i.test(ua);
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+      const webUrl = 'https://web.lalamove.com/?location=VN&locale=vi';
+      if (isAndroid) {
+        return 'intent://open#Intent;scheme=lalamove;package=hk.easyvan.app.client;S.browser_fallback_url=' + encodeURIComponent(webUrl) + ';end';
+      }
+      if (isIOS) {
+        return 'lalamove://';
+      }
+      return webUrl;
+    }
+
+    function openLalamoveApp(e) {
+      const ua = navigator.userAgent || '';
+      const isAndroid = /Android/i.test(ua);
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+      const deepLink = getLalamoveDeepLink();
+
+      if (isAndroid || isIOS) {
+        // Dùng điều hướng trực tiếp (không qua tg.openLink vì Telegram chỉ cho http/https)
+        window.location.href = deepLink;
+        if (e) e.preventDefault();
+        return false;
+      }
+      if (e) e.preventDefault();
+      openExternalUrl(deepLink);
+      return false;
     }
 
     function copyVal(text, btn) {
@@ -1142,6 +1174,7 @@
         d.appendChild(b);
         box.appendChild(d);
       });
+      const nativeA = document.getElementById('btnOpenLalaNative'); if (nativeA) nativeA.href = getLalamoveDeepLink();
       document.getElementById('lalaSheet').classList.remove('hidden');
     }
 
