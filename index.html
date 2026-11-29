@@ -476,7 +476,7 @@
       <div class="brand-box">
         <img src="logo.jpg" class="brand-logo" alt="Logo">
         <div>
-          <div class="brand-title"><span id="shopTitle">Tạp Hóa Protein</span> <span style="font-size:10px; color:var(--mute); font-weight:600;">v2.3</span></div>
+          <div class="brand-title"><span id="shopTitle">Tạp Hóa Protein</span> <span style="font-size:10px; color:var(--mute); font-weight:600;">v2.4</span></div>
           <div class="brand-sub" id="staffBadge">NV: —</div>
         </div>
       </div>
@@ -1109,8 +1109,8 @@
       const isIOS = /iPhone|iPad|iPod/i.test(ua);
 
       if (isIOS) {
-        // Telegram iOS WKWebView chặn scheme tùy biến (lalamove://); dùng link App Store chính thức qua tg.openLink để mở thẳng app Lalamove
-        openExternalUrl('https://apps.apple.com/vn/app/lalamove-fast-affordable/id735701965');
+        // Dùng Universal Link chính thức (lalamove.app.link) để iOS tự bắt và mở thẳng ứng dụng Lalamove thay vì vào App Store
+        openExternalUrl('https://lalamove.app.link/');
         return;
       }
       if (isAndroid) {
