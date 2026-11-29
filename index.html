@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>Tạp Hóa Protein — Chốt Đơn</title>
   <link rel="icon" href="logo.jpg">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -473,7 +476,7 @@
       <div class="brand-box">
         <img src="logo.jpg" class="brand-logo" alt="Logo">
         <div>
-          <div class="brand-title" id="shopTitle">Tạp Hóa Protein</div>
+          <div class="brand-title"><span id="shopTitle">Tạp Hóa Protein</span> <span style="font-size:10px; color:var(--mute); font-weight:600;">v2.3</span></div>
           <div class="brand-sub" id="staffBadge">NV: —</div>
         </div>
       </div>
@@ -1093,8 +1096,11 @@
     // LALAMOVE, DELAY & HỦY ĐƠN
     // ========================================================================
     function openExternalUrl(url) {
-      if (tg && tg.openLink) tg.openLink(url);
-      else window.open(url, '_blank', 'noopener,noreferrer');
+      if (tg && typeof tg.openLink === 'function') {
+        tg.openLink(url, { try_instant_view: false });
+      } else {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
     }
 
     function openLalamoveApp() {
