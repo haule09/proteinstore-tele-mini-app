@@ -638,14 +638,9 @@
       <input type="hidden" id="lalaMaDon">
       <div id="lalaCopyRows"></div>
 
-      <div style="display:flex; gap:8px; margin:10px 0 14px;">
-        <a id="btnOpenLalaNative" class="btn btn-lala" style="flex:1; text-decoration:none;" href="lalamove://" onclick="return openLalamoveApp(event)">
-          Mở App Lalamove ngay
-        </a>
-        <button type="button" class="btn btn-ghost" onclick="openExternalUrl('https://web.lalamove.com/?location=VN&locale=vi')">
-          Bản Web
-        </button>
-      </div>
+      <button type="button" class="btn btn-lala btn-block" style="margin:10px 0 14px;" onclick="openLalamoveApp()">
+        Mở App Lalamove ngay
+      </button>
 
       <div class="field">
         <label for="lalaLink">Dán Link theo dõi (Share Link) từ Lalamove *</label>
@@ -1102,35 +1097,22 @@
       else window.open(url, '_blank', 'noopener,noreferrer');
     }
 
-    function getLalamoveDeepLink() {
+    function openLalamoveApp() {
       const ua = navigator.userAgent || '';
       const isAndroid = /Android/i.test(ua);
       const isIOS = /iPhone|iPad|iPod/i.test(ua);
-      const webUrl = 'https://web.lalamove.com/?location=VN&locale=vi';
-      if (isAndroid) {
-        return 'intent://open#Intent;scheme=lalamove;package=hk.easyvan.app.client;S.browser_fallback_url=' + encodeURIComponent(webUrl) + ';end';
-      }
+
       if (isIOS) {
-        return 'lalamove://';
+        // Telegram iOS WKWebView chặn scheme tùy biến (lalamove://); dùng link App Store chính thức qua tg.openLink để mở thẳng app Lalamove
+        openExternalUrl('https://apps.apple.com/vn/app/lalamove-fast-affordable/id735701965');
+        return;
       }
-      return webUrl;
-    }
-
-    function openLalamoveApp(e) {
-      const ua = navigator.userAgent || '';
-      const isAndroid = /Android/i.test(ua);
-      const isIOS = /iPhone|iPad|iPod/i.test(ua);
-      const deepLink = getLalamoveDeepLink();
-
-      if (isAndroid || isIOS) {
-        // Dùng điều hướng trực tiếp (không qua tg.openLink vì Telegram chỉ cho http/https)
-        window.location.href = deepLink;
-        if (e) e.preventDefault();
-        return false;
+      if (isAndroid) {
+        const playUrl = 'https://play.google.com/store/apps/details?id=hk.easyvan.app.client';
+        window.location.href = 'intent://open#Intent;scheme=lalamove;package=hk.easyvan.app.client;S.browser_fallback_url=' + encodeURIComponent(playUrl) + ';end';
+        return;
       }
-      if (e) e.preventDefault();
-      openExternalUrl(deepLink);
-      return false;
+      openExternalUrl('https://web.lalamove.com/?location=VN&locale=vi');
     }
 
     function copyVal(text, btn) {
@@ -1174,7 +1156,6 @@
         d.appendChild(b);
         box.appendChild(d);
       });
-      const nativeA = document.getElementById('btnOpenLalaNative'); if (nativeA) nativeA.href = getLalamoveDeepLink();
       document.getElementById('lalaSheet').classList.remove('hidden');
     }
 
