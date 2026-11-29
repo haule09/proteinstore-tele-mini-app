@@ -476,7 +476,7 @@
       <div class="brand-box">
         <img src="logo.jpg" class="brand-logo" alt="Logo">
         <div>
-          <div class="brand-title"><span id="shopTitle">Tạp Hóa Protein</span> <span style="font-size:10px; color:var(--mute); font-weight:600;">v2.4</span></div>
+          <div class="brand-title"><span id="shopTitle">Tạp Hóa Protein</span> <span style="font-size:10px; color:var(--mute); font-weight:600;">v2.5</span></div>
           <div class="brand-sub" id="staffBadge">NV: —</div>
         </div>
       </div>
@@ -791,6 +791,7 @@
     }
 
     function switchTab(tab) {
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       ['orders', 'create', 'stock'].forEach(function (t) {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         const nav = document.getElementById('nav-' + t);
@@ -1276,6 +1277,28 @@
         '</div>';
       }).join('');
     }
+
+    // Tự động ẩn bàn phím điện thoại khi chạm ra ngoài ô nhập liệu hoặc bấm Enter ở ô tìm kiếm
+    (function setupKeyboardDismiss() {
+      function dismissIfOutside(e) {
+        const active = document.activeElement;
+        if (!active) return;
+        const tag = active.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') return;
+        const target = e.target;
+        if (!target || target === active) return;
+        if (target.closest && target.closest('input, textarea, select, label')) return;
+        active.blur();
+      }
+      document.addEventListener('touchstart', dismissIfOutside, { passive: true });
+      document.addEventListener('mousedown', dismissIfOutside, { passive: true });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && document.activeElement && document.activeElement.type === 'search') {
+          document.activeElement.blur();
+        }
+      });
+    })();
 
     bootstrapApp(false);
   </script>
