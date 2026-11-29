@@ -3,5 +3,5 @@
  */
 window.APP_CONFIG = {
   SHOP_NAME: 'Tạp Hóa Protein',
-  GAS_WEBAPP_URL: 'https://script.google.com/macros/s/AKfycbxPMVkf2kUN348qBcf_33rkeUO45h2vVhJmjfemewWdPwQx9dnoM2q_DtQgvLw4PKivag/exec'
+  GAS_WEBAPP_URL: 'https://script.google.com/macros/s/DÁN_ID_WEB_APP_CỦA_BẠN_VÀO_ĐÂY/exec'
 };

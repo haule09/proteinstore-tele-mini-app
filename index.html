@@ -35,27 +35,37 @@
     html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      height: var(--tg-viewport-stable-height, 100dvh);
+      overflow: hidden;
       background: var(--bg);
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 14.5px;
+      font-size: 14px;
       line-height: 1.45;
       overscroll-behavior: none;
     }
 
-    /* App Shell */
+    /* Flex App Shell: đảm bảo thanh tab dưới luôn nằm gọn trong màn hình mọi điện thoại */
+    #appShell {
+      width: 100%;
+      height: var(--tg-viewport-stable-height, 100dvh);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
     .app-header {
-      position: sticky;
-      top: 0;
+      flex-shrink: 0;
       z-index: 30;
-      background: rgba(11, 15, 23, 0.92);
-      backdrop-filter: blur(12px);
+      background: rgba(11, 15, 23, 0.96);
       border-bottom: 1px solid var(--border);
-      padding: 12px 14px;
+      padding: calc(10px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)) 12px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
     .brand-box { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-logo {
@@ -87,9 +97,15 @@
     .icon-btn:active { transform: scale(0.95); }
 
     .main-wrap {
-      padding: 12px 14px 92px;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
       max-width: 600px;
       margin: 0 auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px 12px 18px;
     }
 
     /* KPI Strip */
@@ -303,43 +319,48 @@
     }
     .stock-bar-fill { height: 100%; border-radius: 999px; }
 
-    /* Bottom Navigation */
+    /* Bottom Navigation: luôn bám đáy flex shell, không bao giờ bị tràn trên màn hình nhỏ */
     .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
+      flex-shrink: 0;
+      width: 100%;
       z-index: 40;
-      background: rgba(20, 27, 41, 0.96);
-      backdrop-filter: blur(12px);
+      background: #141B29;
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+      grid-template-columns: 1fr 1.25fr 1fr;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 6px calc(8px + var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
     }
     .nav-item {
+      min-width: 0;
       background: transparent;
       border: none;
       color: var(--mute);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      justify-content: center;
+      gap: 2px;
       font-size: 11.5px;
       font-weight: 600;
-      padding: 5px 4px;
+      padding: 6px 2px;
       cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .nav-item.active { color: var(--mint); }
     .nav-item.nav-create { color: #FFFFFF; }
     .nav-create-pill {
       background: var(--brand);
       color: #FFFFFF;
-      padding: 6px 18px;
+      padding: 7px 14px;
       border-radius: 999px;
       font-weight: 800;
-      font-size: 13px;
-      box-shadow: 0 4px 14px var(--brand-glow);
+      font-size: 12.5px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px var(--brand-glow);
     }
 
     /* Bottom Sheet Modal */
@@ -659,9 +680,23 @@
       tg.ready();
       tg.expand();
       try {
+        if (typeof tg.requestFullscreen === 'function') {
+          tg.requestFullscreen();
+        }
+        if (typeof tg.disableVerticalSwipes === 'function') {
+          tg.disableVerticalSwipes();
+        }
         tg.setHeaderColor('#0B0F17');
         tg.setBackgroundColor('#0B0F17');
       } catch (_) {}
+
+      const syncViewport = function () {
+        if (tg.viewportStableHeight) {
+          document.documentElement.style.setProperty('--tg-viewport-stable-height', tg.viewportStableHeight + 'px');
+        }
+      };
+      syncViewport();
+      tg.onEvent('viewportChanged', syncViewport);
     }
 
     let appData = { products: [], orders: [], inventoryStats: [], customers: [], staff: null };
@@ -758,7 +793,7 @@
         const nav = document.getElementById('nav-' + t);
         if (nav) nav.classList.toggle('active', t === tab);
       });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const mw = document.querySelector('.main-wrap'); if (mw) mw.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function openNewOrderTab() {
