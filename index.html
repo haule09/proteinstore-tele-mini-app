@@ -471,9 +471,61 @@
       margin: 12px 0;
       text-align: center;
     }
+    /* Global Blur Loading Screen (khóa thao tác khi đang xử lý) */
+    #miniLoadingOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(7, 11, 20, 0.64);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      pointer-events: all;
+      user-select: none;
+      touch-action: none;
+    }
+    #miniLoadingOverlay.hidden { display: none; }
+    .mini-loading-card {
+      background: rgba(20, 27, 41, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 20px 28px;
+      min-width: 190px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+    }
+    .mini-loading-spinner {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 3.5px solid rgba(148, 163, 184, 0.22);
+      border-top-color: #E11D2E;
+      border-right-color: #2DD4BF;
+      animation: miniSpin 0.75s linear infinite;
+    }
+    @keyframes miniSpin { to { transform: rotate(360deg); } }
+    .mini-loading-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+    }
   </style>
 </head>
 <body>
+  <!-- GLOBAL BLUR LOADING OVERLAY -->
+  <div id="miniLoadingOverlay" class="hidden" role="alertdialog" aria-modal="true" aria-live="assertive">
+    <div class="mini-loading-card">
+      <div class="mini-loading-spinner"></div>
+      <div class="mini-loading-text" id="miniLoadingText">Đang xử lý...</div>
+    </div>
+  </div>
   <div id="toast" class="toast"></div>
 
   <!-- Màn hình khởi động / xác thực Telegram -->
@@ -490,7 +542,7 @@
       <div class="brand-box">
         <img src="logo.jpg" class="brand-logo" alt="Logo">
         <div>
-          <div class="brand-title"><span id="shopTitle">Tạp Hóa Protein</span> <span style="font-size:10px; color:var(--mute); font-weight:600;">v2.7</span></div>
+          <div class="brand-title"><span id="shopTitle">Tạp Hóa Protein</span> <span style="font-size:10px; color:var(--mute); font-weight:600;">v2.8</span></div>
           <div class="brand-sub" id="staffBadge">NV: —</div>
         </div>
       </div>
@@ -756,34 +808,65 @@
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     }
 
-    async function callGas(action, payload) {
+    let miniLoadingDepth = 0;
+    function showMiniLoading(msg) {
+      miniLoadingDepth++;
+      const el = document.getElementById('miniLoadingOverlay');
+      const txt = document.getElementById('miniLoadingText');
+      if (txt) txt.textContent = msg || 'Đang xử lý...';
+      if (el) el.classList.remove('hidden');
+      if (document.activeElement && document.activeElement.blur) {
+        try { document.activeElement.blur(); } catch (e) {}
+      }
+    }
+    function hideMiniLoading() {
+      miniLoadingDepth = Math.max(0, miniLoadingDepth - 1);
+      if (miniLoadingDepth === 0) {
+        const el = document.getElementById('miniLoadingOverlay');
+        if (el) el.classList.add('hidden');
+      }
+    }
+    window.addEventListener('keydown', function (e) {
+      if (miniLoadingDepth > 0) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+
+    async function callGas(action, payload, opts) {
       const url = window.APP_CONFIG && window.APP_CONFIG.GAS_WEBAPP_URL;
       if (!url || url.indexOf('DÁN_ID') !== -1) {
         throw new Error('Chưa cấu hình GAS_WEBAPP_URL trong tệp config.js.');
       }
-      const initData = tg ? tg.initData : '';
-      const res = await fetch(url, {
-        method: 'POST',
-        redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: action, initData: initData, payload: payload || {} })
-      });
-      const text = await res.text();
-      let json;
-      try { json = JSON.parse(text); } catch (e) { throw new Error('Phản hồi máy chủ không hợp lệ.'); }
-      if (!json.ok) throw new Error(json.error || 'Yêu cầu thất bại.');
-      return json;
+      const silent = Boolean(opts && opts.silentOverlay);
+      if (!silent) showMiniLoading('Đang xử lý...');
+      try {
+        const initData = tg ? tg.initData : '';
+        const res = await fetch(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: action, initData: initData, payload: payload || {} })
+        });
+        const text = await res.text();
+        let json;
+        try { json = JSON.parse(text); } catch (e) { throw new Error('Phản hồi máy chủ không hợp lệ.'); }
+        if (!json.ok) throw new Error(json.error || 'Yêu cầu thất bại.');
+        return json;
+      } finally {
+        if (!silent) hideMiniLoading();
+      }
     }
 
     async function bootstrapApp(isRefresh) {
       const bootMsg = document.getElementById('bootMsg');
       const retryBtn = document.getElementById('bootRetryBtn');
       if (!isRefresh) {
-        bootMsg.textContent = 'Đang xác thực Telegram & tải dữ liệu kho...';
+        bootMsg.textContent = 'Đang xử lý...';
         retryBtn.classList.add('hidden');
       }
       try {
-        const res = await callGas('MINIAPP_BOOTSTRAP');
+        const res = await callGas('MINIAPP_BOOTSTRAP', {}, { silentOverlay: !isRefresh });
         applyData(res);
         document.getElementById('bootView').classList.add('hidden');
         document.getElementById('appShell').classList.remove('hidden');
